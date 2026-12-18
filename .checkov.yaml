@@ -1,0 +1,34 @@
+# Findings skipped on purpose. Each one either costs money (this stack is meant to
+# run on a small budget) or doesn't fit a public HTTP API. See "Security trade-offs"
+# in the README; a production deployment would turn most of these on.
+skip-check:
+  # Private networking (private endpoints, disabled public access): paid, needs a VNet.
+  - CKV_AZURE_109  # Key Vault firewall default-deny
+  - CKV_AZURE_189  # Key Vault public network access
+  - CKV2_AZURE_32  # Key Vault private endpoint
+  - CKV_AZURE_113  # SQL public network access
+  - CKV2_AZURE_45  # SQL private endpoint
+  - CKV2_AZURE_34  # SQL "allow Azure services" rule (needed without private networking)
+  - CKV_AZURE_222  # Web App public network access (it's a public API)
+  # Zone redundancy and minimum instance counts: paid tiers; prod has 2 workers.
+  - CKV_AZURE_225  # App Service Plan zone redundant
+  - CKV_AZURE_211  # App Service Plan production tier (dev is B1 on purpose)
+  - CKV_AZURE_212  # minimum instances for failover (prod has 2)
+  - CKV_AZURE_229  # SQL database zone redundant
+  # Features that don't fit this app.
+  - CKV_AZURE_13   # App Service Authentication: the API authenticates itself
+  - CKV_AZURE_17   # client certificates: callers are browsers and services, not mTLS
+  - CKV_AZURE_88   # Azure Files: the app is stateless
+  - CKV_AZURE_224  # SQL ledger: no non-repudiation requirement
+  # Paid add-ons for SQL.
+  - CKV2_AZURE_2   # Vulnerability Assessment storage account (Defender for SQL)
+  - CKV_AZURE_24   # SQL audit retention > 90 days (audit goes to Azure Monitor)
+  - CKV_AZURE_25   # threat detection alerts (Defender for SQL)
+  - CKV_AZURE_26   # threat detection "send alerts to"
+  - CKV_AZURE_27   # threat detection emails to admins
+  # Auditing is set on the server, which covers every database on it; the Bicep scan
+  # looks for it on the database as well.
+  - CKV_AZURE_23
+  # Purge protection is on in prod; the scanner can't evaluate the condition in Bicep.
+  - CKV_AZURE_110
+  - CKV_AZURE_42
